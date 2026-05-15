@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude Code internals
+.claude/
+
+# Stale image duplicates at project root
+/images/
+/*.png
+/*.jpg

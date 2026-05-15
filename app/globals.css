@@ -1,26 +1,298 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: #0B0B10;
+  --color-foreground: #F8FAFC;
+  --color-card: rgba(255, 255, 255, 0.05);
+  --color-card-border: rgba(255, 255, 255, 0.08);
+  --color-muted: #94A3B8;
+  --color-accent-blue: #3B82F6;
+  --color-accent-purple: #8B5CF6;
+  --color-glow-blue: rgba(59, 130, 246, 0.3);
+  --color-glow-purple: rgba(139, 92, 246, 0.3);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #050510;
+  color: #F8FAFC;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+::-moz-selection {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+/* ──────────────────────────────────────
+   Background atmosphere
+   ────────────────────────────────────── */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.20; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.25); }
+}
+
+@keyframes twinkle-far {
+  0%, 100% { opacity: 0.08; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes twinkle-near {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.45); }
+}
+
+/* ────── Layered parallax drift — slow camera-like motion across the sky ────── */
+@keyframes star-drift-near {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-10px, 6px, 0); }
+}
+@keyframes star-drift-mid {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(7px, -4px, 0); }
+}
+@keyframes star-drift-far {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-4px, -2px, 0); }
+}
+@keyframes halo-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.85; }
+  50% { transform: translate3d(2%, -1.5%, 0); opacity: 1; }
+}
+
+@keyframes float-blob {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.05); }
+  66% { transform: translate(-20px, 15px) scale(0.95); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+}
+
+@keyframes atmosphere-pulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.015); }
+}
+
+
+
+/* ───── Pale Blue Dot — distant Earth as a single bright pixel ───── */
+.pale-blue-dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 32%, #cdf3ff 0%, #6dd1ff 24%, #2aa4f0 58%, #0c5fcc 100%);
+  box-shadow:
+    0 0 12px rgba(140, 215, 255, 0.85),
+    0 0 28px rgba(80, 175, 255, 0.55),
+    0 0 60px rgba(59, 130, 246, 0.30),
+    0 0 120px rgba(59, 130, 246, 0.15);
+}
+
+/* ───── Sun flare for horizon scene — bright corona + lens ray ───── */
+.sun-core {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fffaf0 0%, #fff0c8 20%, #ffd28a 45%, rgba(255, 180, 100, 0.6) 65%, transparent 85%);
+  box-shadow:
+    0 0 80px rgba(255, 230, 170, 0.85),
+    0 0 200px rgba(255, 200, 130, 0.50),
+    0 0 360px rgba(255, 180, 110, 0.28),
+    0 0 600px rgba(255, 160, 90, 0.14);
+}
+
+.sun-flare-ray {
+  position: absolute;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 230, 180, 0.18) 35%,
+    rgba(255, 240, 210, 0.30) 50%,
+    rgba(255, 230, 180, 0.18) 65%,
+    transparent 100%
+  );
+  filter: blur(2px);
+}
+
+/* Lit-limb Rayleigh-scatter crescent — bright blue arc on the day-side rim only */
+.earth-rim-light {
+  position: absolute;
+  inset: -22px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 22%, rgba(190, 235, 255, 0.55) 0%, rgba(130, 210, 255, 0.28) 6%, rgba(80, 175, 255, 0.10) 14%, transparent 28%);
+  filter: blur(6px);
+  mix-blend-mode: screen;
+}
+
+.earth-atmosphere-glow {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 47%,
+    rgba(100, 180, 255, 0.18) 49%,
+    rgba(80, 160, 255, 0.35) 51%,
+    rgba(59, 130, 246, 0.18) 56%,
+    rgba(59, 130, 246, 0.06) 70%,
+    transparent 85%
+  );
+  filter: blur(4px);
+}
+
+.earth-outer-haze {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 48%,
+    rgba(59, 130, 246, 0.10) 55%,
+    rgba(59, 130, 246, 0.05) 70%,
+    transparent 90%
+  );
+  filter: blur(40px);
+}
+
+/* ──────────────────────────────────────
+   Hero composition aids
+   ────────────────────────────────────── */
+.hero-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(0, 0, 0, 0.35) 85%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #F8FAFC 0%, #93C5FD 45%, #C4B5FD 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 8s linear infinite;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+}
+
+.glow-blue {
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.35), 0 0 60px rgba(59, 130, 246, 0.15);
+}
+
+.glow-text-blue {
+  text-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+}
+
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+
+/* ──────────────────────────────────────
+   Earth sphere — OrbitScene (InscriptionSection)
+   CSS-only layered sphere: ocean base → land/poles → clouds → city lights → specular
+   ────────────────────────────────────── */
+.earth-sphere {
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 35% 30%,
+    #1a5caa 0%,
+    #0e3470 25%,
+    #071e4a 55%,
+    #030d22 100%
+  );
+}
+
+.earth-ocean-texture {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 52% 40% at 38% 46%, rgba(22, 88, 190, 0.72) 0%, rgba(8, 48, 130, 0.38) 42%, transparent 70%),
+    radial-gradient(ellipse 36% 50% at 72% 64%, rgba(10, 65, 155, 0.62) 0%, rgba(4, 32, 92, 0.30) 52%, transparent 76%),
+    radial-gradient(ellipse 28% 24% at 20% 74%, rgba(6, 52, 125, 0.50) 0%, transparent 64%);
+}
+
+.earth-poles {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 70% 20% at 50% 2%, rgba(235, 248, 255, 0.82) 0%, rgba(195, 230, 250, 0.40) 46%, transparent 78%),
+    radial-gradient(ellipse 56% 14% at 50% 98%, rgba(228, 246, 255, 0.58) 0%, rgba(175, 220, 246, 0.26) 52%, transparent 80%);
+}
+
+.earth-clouds {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 40% 12% at 30% 34%, rgba(255, 255, 255, 0.60) 0%, rgba(215, 230, 255, 0.28) 44%, transparent 74%),
+    radial-gradient(ellipse 30% 10% at 66% 52%, rgba(255, 255, 255, 0.50) 0%, rgba(215, 226, 255, 0.22) 48%, transparent 76%),
+    radial-gradient(ellipse 22% 9% at 50% 20%, rgba(255, 255, 255, 0.44) 0%, transparent 68%),
+    radial-gradient(ellipse 26% 9% at 16% 60%, rgba(255, 255, 255, 0.36) 0%, transparent 66%);
+}
+
+.earth-clouds-high {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 50% 10% at 44% 70%, rgba(255, 255, 255, 0.32) 0%, transparent 68%),
+    radial-gradient(ellipse 20% 7% at 72% 28%, rgba(255, 255, 255, 0.28) 0%, transparent 66%),
+    radial-gradient(ellipse 16% 6% at 28% 82%, rgba(255, 255, 255, 0.24) 0%, transparent 64%);
+  filter: blur(3px);
+}
+
+.earth-city-lights {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 18% 8% at 26% 42%, rgba(255, 212, 138, 0.26) 0%, transparent 64%),
+    radial-gradient(ellipse 12% 6% at 62% 36%, rgba(255, 218, 155, 0.20) 0%, transparent 60%),
+    radial-gradient(ellipse 9% 5% at 46% 58%, rgba(255, 202, 125, 0.18) 0%, transparent 56%);
+  mix-blend-mode: screen;
+}
+
+.earth-specular {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.26) 0%, rgba(196, 226, 255, 0.10) 20%, transparent 40%);
+  mix-blend-mode: screen;
 }
